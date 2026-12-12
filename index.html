@@ -23276,6 +23276,7 @@ function wC() {
     [Wo, Ls] = L("all"),
     [wl, uf] = L(!1),
     [df, TC] = L(""),
+    [CgO, CgS] = L({}),
     [cf, pf] = L(null),
     [Te, yt] = L({
       cuisines: "",
@@ -26607,6 +26608,26 @@ function wC() {
     HA = _y(i),
     Dy = _y(Ht),
     Ap = (o, d) => d.has(Ss(o.name)) && o.city !== "" ? `${o.name} · ${o.city}` : o.name,
+    CgM = (() => {
+      let mm = new Map();
+      for (let pp of Ly) {
+        let kk = Ss(pp.name);
+        if (!mm.has(kk)) mm.set(kk, []);
+        mm.get(kk).push(pp);
+      }
+      for (let [kk, vv] of [...mm]) if (vv.length < 2) mm.delete(kk);
+      return mm;
+    })(),
+    CgRep = new Set([...CgM.values()].map(vv => vv[0].id)),
+    CgList = Ly.filter(pp => {
+      let kk = Ss(pp.name);
+      if (!CgM.has(kk)) return !0;
+      if (CgRep.has(pp.id)) return !0;
+      if (CgO[kk] === !0) return !0;
+      if (qe !== null && pp.id === qe) return !0;
+      if (eo !== null && pp.id === eo) return !0;
+      return !1;
+    }),
     ee = qe !== null ? A.get(qe) : void 0,
     Su = ee !== void 0 ? p1(r.filter(o => o.place_id === ee.id), pt[ee.id]?.status === "done" ? pt[ee.id]?.candidates ?? [] : []) : null,
     Ty = pi !== null ? A.get(pi) : void 0,
@@ -28317,7 +28338,7 @@ function wC() {
           children: i.length === 0 ? s.nothingSavedYet : xp !== "" ? s.noPlacesMatchSearch : wl ? s.hoursNoneOpenNow : s.noPlacesOfType
         }) : l("ul", {
           className: "mt-4 space-y-3",
-          children: Ly.map(o => {
+          children: CgList.map(o => {
             let d = r.filter(f => f.place_id === o.id),
               m = s1(P.filter(f => f.place_id === o.id)),
               v = ir.get(o.id) ?? [],
@@ -28420,7 +28441,10 @@ function wC() {
                 return W === qp || W.endsWith(`.${qp}`);
               }).sort((f, W) => Number(W.price !== "") - Number(f.price !== "") || W.fetched_at.localeCompare(f.fetched_at)).slice(0, 8),
               wn = o.favorite || qe === o.id,
-              Oy = Ot === o.id && qe !== o.id;
+              Oy = Ot === o.id && qe !== o.id,
+              chGrp = CgM.get(Ss(o.name)) ?? [],
+              chTot = chGrp.reduce((aa, bb) => aa + r.filter(f => f.place_id === bb.id).length, 0),
+              chOpen = CgO[Ss(o.name)] === !0;
             return c("li", {
               id: `place-${o.id}`,
               className: `scroll-mt-40 rounded-[var(--radius)] border bg-[var(--surface)] px-4 py-4 ${Xx === o.id || eo === o.id ? "border-[var(--accent)] shadow-[0_0_0_2px_var(--accent)]" : "border-[var(--border)]"}`,
@@ -28456,6 +28480,29 @@ function wC() {
                     className: o.favorite ? "text-[var(--gold)]" : "text-[var(--dim)]",
                     children: o.favorite ? "★" : "☆"
                   })
+                })]
+              }), chGrp.length > 1 && CgRep.has(o.id) && c("div", {
+                className: "mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--soft)] px-3 py-3",
+                children: [l("p", {
+                  className: "text-sm font-semibold",
+                  children: `${chGrp.length} locations · ${chTot} ${chTot === 1 ? "coupon" : "coupons"} saved across this chain`
+                }), !chOpen && l("ul", {
+                  className: "mt-2 space-y-1",
+                  children: chGrp.filter(bb => bb.id !== o.id).map(bb => {
+                    let bc = r.filter(f => f.place_id === bb.id).length;
+                    return c("li", {
+                      className: "text-sm text-[var(--dim)]",
+                      children: `${bb.name}${bb.city !== "" ? ` · ${bb.city}` : ""} · ${bc} ${bc === 1 ? "coupon" : "coupons"}`
+                    }, bb.id);
+                  })
+                }), l("button", {
+                  type: "button",
+                  className: `${D} mt-2`,
+                  onClick: () => CgS(prev => ({
+                    ...prev,
+                    [Ss(o.name)]: !(prev[Ss(o.name)] === !0)
+                  })),
+                  children: chOpen ? "Combine locations" : "Show all locations"
                 })]
               }), l(J_, {
                 place: o,
