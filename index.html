@@ -21004,6 +21004,8 @@ var Bo = ["Restaurant", "Coffee & bakery", "Bar", "Grocery", "Department store",
     category: "Restaurant",
     city: "",
     website: "",
+    website_cleared: !1,
+    website_was: "",
     menu_url: "",
     notes: "",
     gps_city: "",
@@ -24373,6 +24375,8 @@ function wC() {
       category: Bo.includes(o.category) ? o.category : "Other",
       city: o.city,
       website: o.website,
+      website_cleared: o.website_cleared ?? !1,
+      website_was: o.website,
       menu_url: o.menu_url,
       notes: o.notes,
       gps_city: o.gps_city,
@@ -24424,6 +24428,7 @@ function wC() {
         hours_source_name: m ? X.hours_source_name : "",
         hours_source_url: m ? X.hours_source_url : ""
       };
+    v.website_cleared = Et !== null && v.website === "" && (X.website_cleared === !0 || (X.website_was ?? "") !== ""), delete v.website_was;
     if (Et !== null) Vf.mutate({
       id: Et,
       form: v
