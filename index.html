@@ -25527,6 +25527,31 @@ function wC() {
       block: "start"
     }));
   }
+  async function QsGps(o, d) {
+    let m = null;
+    if (T.location_enabled) try {
+      let v = await bs(() => {}),
+        q = await ys(v.latitude, v.longitude);
+      if (q) {
+        let E = q.city.trim().toLowerCase(),
+          F = d.filter(ae => {
+            let G = ae.city.trim() !== "" ? ae.city.trim() : ae.gps_city.trim();
+            return G !== "" && G.toLowerCase() === E;
+          });
+        if (F.length === 1) m = F[0];
+      }
+    } catch {}
+    if (m) {
+      Qs(m, !0), x(y(m.category === "Restaurant" ? s.noticeRestaurantImIn : s.noticeStoreImIn, {
+        name: Ap(m, HA)
+      }));
+      return;
+    }
+    CgS(vv => ({
+      ...vv,
+      [Ss(o.name)]: !0
+    }));
+  }
   function Yv(o) {
     if (ni(o.id), no(null), La === o.id) kn("");
     x(y(o.category === "Restaurant" ? s.noticeLeftRestaurant : s.noticeLeftStore, {
@@ -28677,7 +28702,7 @@ function wC() {
                   className: qe === o.id ? U : D,
                   "aria-pressed": qe === o.id,
                   onClick: () => {
-                    if (qe === o.id) Yv(o);else Qs(o, !1);
+                    if (qe === o.id) Yv(o);else if (chGrp.length > 1 && CgRep.has(o.id) && !chOpen) void QsGps(o, chGrp);else Qs(o, !1);
                   },
                   "aria-label": y(s.imInThisStoreFor, {
                     name: o.name
